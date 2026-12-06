@@ -1,78 +1,59 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg?v=2"><img src=".github/assets/banner-light.svg?v=2" alt="Beyond one sensor. Fusion strategies for automotive V2X." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/banner-dark.svg?v=r3"><img src="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/banner-light.svg?v=r3" alt="Beyond one sensor. Cooperative automotive perception." width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/stats-dark.svg?v=2"><img src=".github/assets/stats-light.svg?v=2" alt="Two LiDAR sources, four fusion variants, a 3D detection pipeline, ten epochs in archived runs." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/stats-dark.svg?v=r3"><img src="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/stats-light.svg?v=r3" alt="Two LiDAR sources, four fusion variants, 3D perception, ten archived epochs." width="100%"></picture>
 
-**Stratégies de Fusion pour la Perception Coopérative Automotive**
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/s1-dark.svg?v=r3"><img src="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/s1-light.svg?v=r3" alt="01 / Pipeline: share the view." width="100%"></picture>
 
-A research prototype exploring how a vehicle and roadside infrastructure can combine LiDAR observations for 3D object detection. The project studies where to merge information: before feature extraction, between encoders and detection heads, or after local predictions. DAIR-V2X supplies the vehicle-infrastructure data; 5G communication motivates the perception-versus-bandwidth trade-off.
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/pipeline-dark.svg?v=r3"><img src="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/pipeline-light.svg?v=r3" alt="Vehicle and roadside LiDAR become BEV features, fused features, and detection tensors." width="100%"></picture>
 
-The repository includes PointPillars-style encoders, fusion modules, training scripts, archived experiment outputs, and the original project documents. **The current training and evaluation pipeline remains experimental.** Saved losses are prototype diagnostics; detection accuracy has not been established.
+Vehicle and roadside LiDAR feed PointPillars-style encoders. Four experimental variants merge inputs, BEV features, or local predictions.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/s1-dark.svg?v=2"><img src=".github/assets/s1-light.svg?v=2" alt="01 / Pipeline. Share the view." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/s2-dark.svg?v=r3"><img src="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/s2-light.svg?v=r3" alt="02 / Results: follow the archived runs." width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/pipeline-dark.svg?v=2"><img src=".github/assets/pipeline-light.svg?v=2" alt="Roadside and vehicle LiDAR, PointPillars encoders, feature fusion, and a detection head." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/curves-dark.svg?v=r3"><img src="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/curves-light.svg?v=r3" alt="Training loss across ten epochs for four archived run labels. Placeholder targets; not detection accuracy." width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/s2-dark.svg?v=2"><img src=".github/assets/s2-light.svg?v=2" alt="02 / Fusion. Choose the merge." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/losses-dark.svg?v=r3"><img src="https://raw.githubusercontent.com/OnsKoukiPro/Projet5G/main/.github/assets/losses-light.svg?v=r3" alt="Saved validation and test loss for four archived run labels. Eight test samples." width="100%"></picture>
 
-| Strategy | Merge point | Implementation |
-|---|---|---|
-| Early | Voxel inputs before a shared encoder | Concatenates vehicle and infrastructure voxels |
-| Intermediate | Bird's-eye-view features | Concatenation followed by convolution |
-| Late | Local prediction tensors | Averages classification and box outputs |
-| Attention | Features weighted by source | Learns spatial weights for vehicle and infrastructure features |
+Archived diagnostics, **not detection accuracy or a fusion ranking**: training uses zero-valued targets; configuration inconsistencies leave branch selection unverified. [Evidence and limitations](docs/technical-notes.md).
 
-The original `CooperativePointPillars` path uses self-attention and cross-attention in `src/models/fusion/intermediate_fusion.py`. The later `MediumCooperative` path contains the four variants above; its attention module uses convolutional source weighting. Lightweight and medium backbones explore smaller compute budgets.
-
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/s3-dark.svg?v=2"><img src=".github/assets/s3-light.svg?v=2" alt="03 / Experiments. Read the evidence." width="100%"></picture>
-
-The following values come from [`comparison_summary.json`](cooperative_results/comparison_summary.json) and [`phase2_analysis_report.json`](cooperative_results/phase2_analysis_report.json). Each listed run records its best epoch as 10; the test report records eight samples.
-
-| Run label | Saved validation loss | Saved test loss |
+| Run label | Validation loss | Test loss |
 |---|---:|---:|
 | Early | 0.194065 | 0.193012 |
 | Intermediate | 0.170607 | 0.171752 |
 | Late | 0.236121 | 0.236156 |
 | Attention | 0.156895 | 0.156858 |
 
-**These values do not measure 3D detection quality or establish a ranking of fusion strategies.** The medium training loss builds zero-valued classification and box targets instead of assigning ground-truth objects. Configuration inconsistencies also prevent confirmation that each archived label selected the intended model branch. AP, mAP, and road-safety improvements are not claimed.
-
 <details>
-<summary><b>Experiment files and plots</b></summary>
+<summary><b>Fusion variants</b></summary>
 
-| Material | Location |
-|---|---|
-| Saved run summaries | [`cooperative_results/comparison_summary.json`](cooperative_results/comparison_summary.json) |
-| Test, robustness, and efficiency analysis | [`cooperative_results/phase2_analysis_report.json`](cooperative_results/phase2_analysis_report.json) |
-| Attention, bandwidth, and adaptive-fusion exploration | [`cooperative_results/phase3_advanced_report.json`](cooperative_results/phase3_advanced_report.json) |
-| Per-run losses and curves | Timestamped folders in [`cooperative_results/`](cooperative_results/) |
+| Variant | Merge point | Method |
+|---|---|---|
+| Early | Voxel inputs | Concatenate before shared encoder |
+| Intermediate | BEV features | Concatenation + convolution |
+| Late | Local predictions | Average class and box tensors |
+| Attention | Source features | Learned spatial weighting |
 
-The analysis scripts contain fallback and simulated paths, including simulated attention when extraction fails. Interpret plots alongside their generating scripts and JSON reports.
-
-![Archived fusion experiment diagnostics; losses use placeholder targets.](cooperative_results/fusion_comparison.png)
+Experimental implementations: [`src/models/medium_cooperative.py`](src/models/medium_cooperative.py). Original self/cross-attention: [`src/models/fusion/`](src/models/fusion/).
 
 </details>
 
-## Repository map
+<details>
+<summary><b>More plots and source data</b></summary>
 
-```text
-src/
-  data/                    Dataset loading, preprocessing, augmentation
-  models/backbones/        PointPillars-style encoder variants
-  models/fusion/           Original attention-based feature fusion
-  models/medium_cooperative.py   Four fusion variants
-  training/                Original trainer and loss scaffold
-scripts/                   Training, evaluation, and analysis entry points
-configs/base.yaml          Dataset, model, and training settings
-docker/                    CUDA image, dependencies, and Compose service
-cooperative_results/       Archived reports, training statistics, and plots
-docs/                      Project specification and presentation
-viz/                       Prediction visualization scaffold
-```
+| Early | Intermediate |
+|---|---|
+| ![Early training diagnostics](cooperative_results/early_20251214_193210/training_curves.png) | ![Intermediate training diagnostics](cooperative_results/intermediate_20251214_193334/training_curves.png) |
+| **Late** | **Attention** |
+| ![Late training diagnostics](cooperative_results/late_20251214_193453/training_curves.png) | ![Attention training diagnostics](cooperative_results/attention_20251214_193615/training_curves.png) |
+
+Sources: [run summary](cooperative_results/comparison_summary.json), [test report](cooperative_results/phase2_analysis_report.json), per-run `training_stats.json`. Some advanced analyses use simulated fallbacks; see [technical notes](docs/technical-notes.md).
+
+</details>
 
 <details>
-<summary><b>Environment and dataset setup</b></summary>
+<summary><b>Run it</b></summary>
 
-Use Linux or WSL2 with Docker, an NVIDIA GPU, and NVIDIA Container Toolkit. The Dockerfile uses Ubuntu 22.04, CUDA, Python 3.10, PyTorch, and Open3D. Dependency versions are not fully locked.
+Linux / WSL2, Docker, NVIDIA GPU and Container Toolkit. Obtain [DAIR-V2X](https://github.com/AIR-THU/DAIR-V2X) separately; data and weights are excluded.
 
 ```bash
 git clone https://github.com/OnsKoukiPro/Projet5G.git
@@ -81,41 +62,15 @@ docker compose -f docker/docker-compose.yml build
 docker compose -f docker/docker-compose.yml run --rm cooperative-perception bash
 ```
 
-Obtain DAIR-V2X from the [official project](https://github.com/AIR-THU/DAIR-V2X), following its access and licensing terms. Dataset files and trained weights are excluded from this repository.
-
-The configured root is `/workspace/data/dair_v2x/synchronized`. It must contain matching, synchronized files in this layout:
-
-```text
-data/dair_v2x/synchronized/
-  infrastructure-side/
-    velodyne/<sample_id>.bin
-    label/virtuallidar/<sample_id>.json
-  vehicle-side/
-    velodyne/<sample_id>.bin
-    label/camera/<sample_id>.json
-```
-
-The current loader pairs files by identical sample IDs. Raw DAIR-V2X vehicle and infrastructure IDs require pairing and coordinate alignment before this layout is suitable. `scripts/dowload_dairv2x.sh` is a placeholder, not an automated downloader.
-
-Inside the container, the original entry point is `python scripts/train.py`. Later experiments use `python scripts/train_medium.py` and `python scripts/train_all_fusion.py`; analysis entry points are `scripts/evaluate_fusion.py`, `scripts/phase2_analysis.py`, and `scripts/phase3_analysis.py`.
-
-These are research entry points, not a verified reproduction recipe. Address the limitations below before starting new experiments. Scripts use absolute `/workspace` paths. Later scripts save to `/workspace/experiments`; mount a host directory there to retain new outputs. Archived reports retain their original paths, and checkpoints must be supplied separately for model-based analysis.
+Research scaffold: fix targets and model configuration before new training. Dataset pairing, calibration, mounts, commands and known branch errors: [setup and technical notes](docs/technical-notes.md).
 
 </details>
 
-## Current limitations and next steps
+<details>
+<summary><b>Project documents</b></summary>
 
-- Replace placeholder training targets with ground-truth assignment, box decoding, and a validated AP@IoU 0.5/0.7 evaluation.
-- Unify configuration: medium scripts pass a full configuration while the model reads `fusion`, `feature_dim`, and `head` at the top level. The supplied YAML nests these under `model`.
-- Repair the experimental branches: late fusion calls an undefined `_make_predictions`; the attention branch sums source features before a convolution expecting twice the channel count.
-- Validate cooperative pairing, calibration, and splits against DAIR-V2X metadata, including a vehicle-only baseline.
-- Separate measured network costs from bandwidth estimates and simulated perturbations; pin dependencies and repeat experiments with fixed seeds.
+[Specification (French, PDF)](docs/project-specification.pdf) · [Presentation (French, PowerPoint)](docs/presentation.pptx) · [Code and technical notes](docs/technical-notes.md)
 
-## Project documents
+</details>
 
-- [Project specification (French, PDF)](docs/project-specification.pdf)
-- [Final presentation (French, PowerPoint)](docs/presentation.pptx)
-
-Team project by **Ons Kouki, Ahmed Houcine, and Wael Lahbib**, at INSAT, Université de Carthage.
-
-**Stack:** Python | PyTorch | NumPy | Open3D | einops | Matplotlib | Docker | CUDA | DAIR-V2X.
+Ons Kouki · Ahmed Houcine · Wael Lahbib. INSAT, Université de Carthage.
