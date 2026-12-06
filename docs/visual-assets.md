@@ -1,0 +1,1 @@
+Technology marks use monochrome paths from [Simple Icons](https://github.com/simple-icons/simple-icons), distributed under CC0. Python, PyTorch, NumPy and Docker marks identify the tools used; no endorsement is implied. Domain illustrations are repository-native SVG drawings.
