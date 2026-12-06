@@ -1,8 +1,6 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg"><img src=".github/assets/banner-light.svg" alt="Beyond one sensor. Fusion strategies for automotive V2X." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg?v=2"><img src=".github/assets/banner-light.svg?v=2" alt="Beyond one sensor. Fusion strategies for automotive V2X." width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/stats-dark.svg"><img src=".github/assets/stats-light.svg" alt="Two LiDAR sources, four fusion variants, a 3D detection pipeline, ten epochs in archived runs." width="100%"></picture>
-
-# Cooperative Perception for Automotive V2X
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/stats-dark.svg?v=2"><img src=".github/assets/stats-light.svg?v=2" alt="Two LiDAR sources, four fusion variants, a 3D detection pipeline, ten epochs in archived runs." width="100%"></picture>
 
 **Stratégies de Fusion pour la Perception Coopérative Automotive**
 
@@ -10,9 +8,11 @@ A research prototype exploring how a vehicle and roadside infrastructure can com
 
 The repository includes PointPillars-style encoders, fusion modules, training scripts, archived experiment outputs, and the original project documents. **The current training and evaluation pipeline remains experimental.** Saved losses are prototype diagnostics; detection accuracy has not been established.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/pipeline-dark.svg"><img src=".github/assets/pipeline-light.svg" alt="Roadside and vehicle LiDAR, PointPillars encoders, feature fusion, and a detection head." width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/s1-dark.svg?v=2"><img src=".github/assets/s1-light.svg?v=2" alt="01 / Pipeline. Share the view." width="100%"></picture>
 
-## Fusion strategies
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/pipeline-dark.svg?v=2"><img src=".github/assets/pipeline-light.svg?v=2" alt="Roadside and vehicle LiDAR, PointPillars encoders, feature fusion, and a detection head." width="100%"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/s2-dark.svg?v=2"><img src=".github/assets/s2-light.svg?v=2" alt="02 / Fusion. Choose the merge." width="100%"></picture>
 
 | Strategy | Merge point | Implementation |
 |---|---|---|
@@ -23,7 +23,7 @@ The repository includes PointPillars-style encoders, fusion modules, training sc
 
 The original `CooperativePointPillars` path uses self-attention and cross-attention in `src/models/fusion/intermediate_fusion.py`. The later `MediumCooperative` path contains the four variants above; its attention module uses convolutional source weighting. Lightweight and medium backbones explore smaller compute budgets.
 
-## Archived experiments
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/s3-dark.svg?v=2"><img src=".github/assets/s3-light.svg?v=2" alt="03 / Experiments. Read the evidence." width="100%"></picture>
 
 The following values come from [`comparison_summary.json`](cooperative_results/comparison_summary.json) and [`phase2_analysis_report.json`](cooperative_results/phase2_analysis_report.json). Each listed run records its best epoch as 10; the test report records eight samples.
 
