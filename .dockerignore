@@ -1,0 +1,13 @@
+.git
+data
+outputs
+checkpoints
+experiments
+cooperative_results
+docs
+.github
+**/__pycache__
+**/wandb
+*.pth
+.env
+.env.*

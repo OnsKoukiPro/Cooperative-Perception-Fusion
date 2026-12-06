@@ -8,7 +8,33 @@ from typing import Dict, List, Tuple, Optional
 import open3d as o3d
 
 from .preprocessing import DataPreprocessor
-from .transforms import Compose, RandomRotation, RandomFlip, RandomScaling
+
+# Handle missing transforms gracefully
+try:
+    from .transforms import Compose, RandomRotation, RandomFlip, RandomScaling
+    TRANSFORMS_AVAILABLE = True
+except ImportError:
+    print("⚠️  Transforms module not available, continuing without data augmentation")
+    TRANSFORMS_AVAILABLE = False
+
+    # Define dummy classes
+    class Compose:
+        def __init__(self, transforms):
+            self.transforms = transforms
+        def __call__(self, x):
+            return x
+
+    class RandomRotation:
+        def __call__(self, x):
+            return x
+
+    class RandomFlip:
+        def __call__(self, x):
+            return x
+
+    class RandomScaling:
+        def __call__(self, x):
+            return x
 
 class DAIRV2XDataset(Dataset):
     """DAIR-V2X Cooperative Perception Dataset"""
@@ -21,7 +47,7 @@ class DAIRV2XDataset(Dataset):
 
         self.root_path = Path(root_path)
         self.split = split
-        self.config = config
+        self.config = config or {}
         self.transform = transform
 
         # Initialize preprocessor
@@ -43,6 +69,11 @@ class DAIRV2XDataset(Dataset):
         # Vehicle data
         vehicle_lidar_dir = self.root_path / "vehicle-side" / "velodyne"
         vehicle_label_dir = self.root_path / "vehicle-side" / "label" / "camera"
+
+        # Check if directories exist
+        if not infra_lidar_dir.exists():
+            print(f"⚠️  Infrastructure LiDAR directory not found: {infra_lidar_dir}")
+            return samples
 
         # Get synchronized pairs
         infra_files = sorted(infra_lidar_dir.glob("*.bin"))
@@ -76,8 +107,11 @@ class DAIRV2XDataset(Dataset):
 
     def _get_split_indices(self, total_samples: int) -> List[int]:
         """Get indices for train/val/test split"""
-        train_ratio = self.config['dataset']['train_split']
-        val_ratio = self.config['dataset']['val_split']
+        if total_samples == 0:
+            return []
+
+        train_ratio = self.config.get('dataset', {}).get('train_split', 0.7)
+        val_ratio = self.config.get('dataset', {}).get('val_split', 0.15)
 
         train_end = int(total_samples * train_ratio)
         val_end = train_end + int(total_samples * val_ratio)
@@ -93,6 +127,10 @@ class DAIRV2XDataset(Dataset):
         return len(self.samples)
 
     def __getitem__(self, idx: int) -> Dict:
+        if len(self.samples) == 0:
+            # Return empty data if no samples
+            return self._get_empty_sample()
+
         sample_info = self.samples[idx]
 
         try:
@@ -120,23 +158,50 @@ class DAIRV2XDataset(Dataset):
             return data_dict
 
         except Exception as e:
-            print(f"Error loading sample {sample_info['sample_id']}: {e}")
-            return self.__getitem__((idx + 1) % len(self.samples))
+            print(f"❌ Error loading sample {sample_info['sample_id']}: {e}")
+            # Return empty sample on error
+            return self._get_empty_sample()
+
+    def _get_empty_sample(self) -> Dict:
+        """Return an empty sample when no data is available"""
+        return {
+            'infra_points': torch.zeros((0, 4), dtype=torch.float32),
+            'vehicle_points': torch.zeros((0, 4), dtype=torch.float32),
+            'infra_voxels': torch.zeros((0, self.max_points_per_voxel, 4), dtype=torch.float32),
+            'vehicle_voxels': torch.zeros((0, self.max_points_per_voxel, 4), dtype=torch.float32),
+            'infra_coords': torch.zeros((0, 3), dtype=torch.int32),
+            'vehicle_coords': torch.zeros((0, 3), dtype=torch.int32),
+            'infra_num_points': torch.zeros((0,), dtype=torch.int32),
+            'vehicle_num_points': torch.zeros((0,), dtype=torch.int32),
+            'infra_gt_boxes': torch.zeros((0, 7), dtype=torch.float32),
+            'vehicle_gt_boxes': torch.zeros((0, 7), dtype=torch.float32),
+            'infra_gt_labels': torch.zeros((0,), dtype=torch.int64),
+            'vehicle_gt_labels': torch.zeros((0,), dtype=torch.int64),
+            'sample_id': 'empty'
+        }
 
     def _load_lidar(self, path: str) -> np.ndarray:
         """Load LiDAR point cloud from .bin file"""
-        points = np.fromfile(path, dtype=np.float32).reshape(-1, 4)
-        return points
+        try:
+            points = np.fromfile(path, dtype=np.float32).reshape(-1, 4)
+            return points
+        except Exception as e:
+            print(f"❌ Error loading LiDAR {path}: {e}")
+            return np.zeros((0, 4), dtype=np.float32)
 
     def _load_labels(self, path: str) -> List[Dict]:
         """Load labels from JSON file"""
-        with open(path, 'r') as f:
-            labels = json.load(f)
+        try:
+            with open(path, 'r') as f:
+                labels = json.load(f)
 
-        # Handle different label formats
-        if isinstance(labels, list):
-            return labels
-        elif isinstance(labels, dict) and 'objects' in labels:
-            return labels['objects']
-        else:
+            # Handle different label formats
+            if isinstance(labels, list):
+                return labels
+            elif isinstance(labels, dict) and 'objects' in labels:
+                return labels['objects']
+            else:
+                return []
+        except Exception as e:
+            print(f"❌ Error loading labels {path}: {e}")
             return []
