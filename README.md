@@ -49,5 +49,3 @@ Research scaffold: fix targets and model configuration before new training. Data
 [Specification (French, PDF)](docs/project-specification.pdf) Â· [Presentation (French, PowerPoint)](docs/presentation.pptx) Â· [Code and technical notes](docs/technical-notes.md)
 
 </details>
-
-Ons Kouki Â· Ahmed Houcine Â· Wael Lahbib. INSAT, UniversitÃ© de Carthage.
